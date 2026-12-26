@@ -1,6 +1,5 @@
 /// Minimal inline Plato Engine — just enough to tick, store history, evaluate alarms
 /// No dependency on the real plato-engine-block crate.
-
 use crate::scenario::TickData;
 use std::collections::HashMap;
 
@@ -21,14 +20,20 @@ impl MinimalEngine {
     }
 
     pub fn tick(&mut self, data: &TickData) {
-        self.sensor_values.insert("engine_temp_c".into(), data.engine_temp_c);
-        self.sensor_values.insert("bilge_level_m".into(), data.bilge_level_m);
+        self.sensor_values
+            .insert("engine_temp_c".into(), data.engine_temp_c);
+        self.sensor_values
+            .insert("bilge_level_m".into(), data.bilge_level_m);
         self.sensor_values.insert("rpm".into(), data.rpm);
         self.sensor_values.insert("fuel_pct".into(), data.fuel_pct);
-        self.sensor_values.insert("backdeck_temp_c".into(), data.backdeck_temp_c);
-        self.sensor_values.insert("wheelhouse_humidity".into(), data.wheelhouse_humidity);
-        self.sensor_values.insert("galley_temp_c".into(), data.galley_temp_c);
-        self.sensor_values.insert("vibration".into(), data.vibration);
+        self.sensor_values
+            .insert("backdeck_temp_c".into(), data.backdeck_temp_c);
+        self.sensor_values
+            .insert("wheelhouse_humidity".into(), data.wheelhouse_humidity);
+        self.sensor_values
+            .insert("galley_temp_c".into(), data.galley_temp_c);
+        self.sensor_values
+            .insert("vibration".into(), data.vibration);
 
         self.history.push(self.sensor_values.clone());
         if self.history.len() > self.max_history {
@@ -68,11 +73,11 @@ impl MinimalEngine {
         // Phase = fractional position in current tick cycle
         let t = self.history.len() as f64;
         vec![
-            (t * 0.2).fract(),  // engine room: 0.2 Hz
-            (t * 2.0).fract(),  // backdeck: 2 Hz
-            (t * 1.0).fract(),  // wheelhouse: 1 Hz
+            (t * 0.2).fract(),   // engine room: 0.2 Hz
+            (t * 2.0).fract(),   // backdeck: 2 Hz
+            (t * 1.0).fract(),   // wheelhouse: 1 Hz
             (t * 0.017).fract(), // galley: 0.017 Hz
-            (t * 0.5).fract(),  // bilge: 0.5 Hz
+            (t * 0.5).fract(),   // bilge: 0.5 Hz
         ]
     }
 
@@ -83,13 +88,23 @@ impl MinimalEngine {
         }
         let prev = &self.history[self.history.len() - 2];
         let curr = &self.history[self.history.len() - 1];
-        let keys = ["engine_temp_c", "bilge_level_m", "rpm", "fuel_pct",
-                     "backdeck_temp_c", "wheelhouse_humidity", "galley_temp_c", "vibration"];
-        keys.iter().map(|k| {
-            let old = prev.get(*k).copied().unwrap_or(0.0);
-            let new = curr.get(*k).copied().unwrap_or(0.0);
-            (old, new)
-        }).collect()
+        let keys = [
+            "engine_temp_c",
+            "bilge_level_m",
+            "rpm",
+            "fuel_pct",
+            "backdeck_temp_c",
+            "wheelhouse_humidity",
+            "galley_temp_c",
+            "vibration",
+        ];
+        keys.iter()
+            .map(|k| {
+                let old = prev.get(*k).copied().unwrap_or(0.0);
+                let new = curr.get(*k).copied().unwrap_or(0.0);
+                (old, new)
+            })
+            .collect()
     }
 }
 
@@ -111,7 +126,10 @@ mod tests {
     use super::*;
 
     fn make_tick(t: usize) -> TickData {
-        crate::scenario::FishingBoatScenario::new(80).iter().nth(t - 1).unwrap()
+        crate::scenario::FishingBoatScenario::new(80)
+            .iter()
+            .nth(t - 1)
+            .unwrap()
     }
 
     #[test]

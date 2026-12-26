@@ -2,3 +2,9 @@ target/
 .env
 credentials.*
 *.secret
+
+# Python build / test artifacts
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/

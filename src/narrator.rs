@@ -1,11 +1,9 @@
 /// Narrator — terminal output that tells the Plato story
 /// Prints formatted narrative as the demo progresses.
-
 use crate::minimal_engine::{Alarm, MinimalEngine, Severity};
 use crate::minimal_music::MinimalMusic;
 use crate::minimal_ternary::TritState;
-use crate::scenario::ScenarioPhase;
-use crate::{DemoResult, CadenceType};
+use crate::{CadenceType, DemoResult};
 
 pub struct Narrator {
     verbose: bool,
@@ -46,7 +44,10 @@ impl Narrator {
         match tick {
             1 => {
                 println!("  Tick 1-20: All normal");
-                println!("    Engine: {:.0}°C ●  Bilge: {:.1}m ●  RPM: {:.0} ●  Fuel: {:.0}%", temp, bilge, rpm, fuel);
+                println!(
+                    "    Engine: {:.0}°C ●  Bilge: {:.1}m ●  RPM: {:.0} ●  Fuel: {:.0}%",
+                    temp, bilge, rpm, fuel
+                );
                 println!("    Ternary: {} = 0x{:04X}", trit_state, trit_state.pack());
                 println!("    Fleet groove: {:.2} {}", groove, groove_bar);
                 println!("    ───────────────────────────────────────");
@@ -60,7 +61,10 @@ impl Narrator {
             35 => {
                 println!();
                 println!("  Tick 35: Engine at {:.0}°C — approaching threshold", temp);
-                println!("    Ternary: {}  Groove: {:.2} {}", trit_state, groove, groove_bar);
+                println!(
+                    "    Ternary: {}  Groove: {:.2} {}",
+                    trit_state, groove, groove_bar
+                );
             }
             t if !alarms.is_empty() && (tick == 36 || tick == 42 || tick == 44 || self.verbose) => {
                 let icon = match alarms[0].severity {
@@ -70,13 +74,21 @@ impl Narrator {
                 if t == alarms.first().map(|_| tick).unwrap_or(0) || self.verbose {
                     println!();
                     println!("  Tick {}: {} {}", tick, icon, alarms[0].message);
-                    println!("    Ternary: {} = 0x{:04X}  (magnitude: {})", trit_state, trit_state.pack(), trit_state.magnitude());
+                    println!(
+                        "    Ternary: {} = 0x{:04X}  (magnitude: {})",
+                        trit_state,
+                        trit_state.pack(),
+                        trit_state.magnitude()
+                    );
                     println!("    Fleet groove: {:.2} {}", groove, groove_bar);
 
                     // Show counterpoint
                     let changes = engine.recent_changes();
                     let motions = music.detect_motion(&changes);
-                    let parallel: Vec<_> = motions.iter().filter(|(_, _, m)| matches!(m, crate::minimal_music::Motion::Parallel)).collect();
+                    let parallel: Vec<_> = motions
+                        .iter()
+                        .filter(|(_, _, m)| matches!(m, crate::minimal_music::Motion::Parallel))
+                        .collect();
                     if !parallel.is_empty() {
                         println!("    Counterpoint: Engine ↑ Bilge ↑ (parallel — correlated!)");
                     }
@@ -98,7 +110,10 @@ impl Narrator {
             80 => {
                 println!();
                 println!("  Tick 80: All clear — perfect cadence");
-                println!("    Engine: {:.0}°C ●  Groove: {:.2} {}", temp, groove, groove_bar);
+                println!(
+                    "    Engine: {:.0}°C ●  Groove: {:.2} {}",
+                    temp, groove, groove_bar
+                );
                 println!("    Cadence: alarm → action → resolve ✓ (PERFECT)");
                 println!("    ───────────────────────────────────────");
             }
@@ -112,8 +127,10 @@ impl Narrator {
     pub fn footer(&self, result: &DemoResult) {
         println!();
         println!("═══════════════════════════════════════════════════════════");
-        println!("  {} ticks. {} crisis ticks. Min groove: {:.2}. Max trit magnitude: {}.",
-            result.total_ticks, result.alarm_ticks, result.min_groove, result.max_trit_magnitude);
+        println!(
+            "  {} ticks. {} crisis ticks. Min groove: {:.2}. Max trit magnitude: {}.",
+            result.total_ticks, result.alarm_ticks, result.min_groove, result.max_trit_magnitude
+        );
         let cadence = match result.cadence {
             CadenceType::Perfect => "alarm → action → resolve ✓ (PERFECT)",
             CadenceType::Deceptive => "alarm → action → new alarm ✗ (DECEPTIVE)",

@@ -1,6 +1,5 @@
 /// Minimal ternary bridge — sensor values → {-1, 0, +1}
 /// Demonstrates the core insight: 8 sensors = 2 bytes packed.
-
 use std::collections::HashMap;
 
 #[derive(Debug, Clone)]
@@ -25,16 +24,36 @@ impl MinimalTernary {
     /// Convert sensor values to a ternary vector
     pub fn to_trits(&self, sensors: &HashMap<String, f64>) -> TritState {
         let mut trits = [0i8; 8];
-        let keys = ["engine_temp_c", "bilge_level_m", "rpm", "fuel_pct",
-                     "backdeck_temp_c", "wheelhouse_humidity", "galley_temp_c", "vibration"];
+        let keys = [
+            "engine_temp_c",
+            "bilge_level_m",
+            "rpm",
+            "fuel_pct",
+            "backdeck_temp_c",
+            "wheelhouse_humidity",
+            "galley_temp_c",
+            "vibration",
+        ];
         for (i, key) in keys.iter().enumerate() {
             if let Some(&value) = sensors.get(*key) {
                 if let Some(&(low, high)) = self.thresholds.get(*key) {
-                    trits[i] = if value < low { -1 } else if value > high { 1 } else { 0 };
+                    trits[i] = if value < low {
+                        -1
+                    } else if value > high {
+                        1
+                    } else {
+                        0
+                    };
                 }
             }
         }
         TritState(trits)
+    }
+}
+
+impl Default for MinimalTernary {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -55,9 +74,9 @@ impl TritState {
     /// Unpack from u32 back to trits
     pub fn unpack(packed: u32) -> Self {
         let mut trits = [0i8; 8];
-        for i in 0..8 {
+        for (i, trit) in trits.iter_mut().enumerate() {
             let shifted = ((packed >> (i * 2)) & 0x3) as i32;
-            trits[i] = (shifted - 1) as i8; // map 0,1,2 → -1,0,1
+            *trit = (shifted - 1) as i8; // map 0,1,2 → -1,0,1
         }
         TritState(trits)
     }
@@ -69,14 +88,16 @@ impl TritState {
 
     /// Display as {-1, 0, +1}
     pub fn display_trits(&self) -> String {
-        let parts: Vec<String> = self.0.iter().map(|t| {
-            match t {
+        let parts: Vec<String> = self
+            .0
+            .iter()
+            .map(|t| match t {
                 -1 => "-1".into(),
                 0 => " 0".into(),
                 1 => "+1".into(),
                 _ => "??".into(),
-            }
-        }).collect();
+            })
+            .collect();
         format!("{{{}}}", parts.join(", "))
     }
 }

@@ -8,15 +8,20 @@ pub struct MinimalMusic {
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Motion {
-    Contrary,  // one up, one down — productive
-    Parallel,  // both same direction — potentially redundant
-    Oblique,   // one stable, one changing — normal
-    Static,    // both stable — idle
+    Contrary, // one up, one down — productive
+    Parallel, // both same direction — potentially redundant
+    Oblique,  // one stable, one changing — normal
+    Static,   // both stable — idle
 }
 
 impl MinimalMusic {
     pub fn new(num_rooms: usize) -> Self {
         Self { num_rooms }
+    }
+
+    /// Number of rooms this ensemble tracks
+    pub fn num_rooms(&self) -> usize {
+        self.num_rooms
     }
 
     /// Compute groove score (0.0 chaos → 1.0 perfect sync)
@@ -34,7 +39,7 @@ impl MinimalMusic {
         let mut total_diff = 0.0;
         let mut count = 0;
         for i in 0..n {
-            for j in (i+1)..n {
+            for j in (i + 1)..n {
                 let diff = (phases[i] - phases[j]).abs();
                 let diff = diff.min(1.0 - diff); // circular distance
                 total_diff += diff;
@@ -43,7 +48,7 @@ impl MinimalMusic {
         }
         let avg_diff = total_diff / count as f64;
         // avg_diff ranges from 0 (perfect sync) to 0.5 (anti-sync)
-        (1.0 - avg_diff * 2.0).max(0.0).min(1.0)
+        (1.0 - avg_diff * 2.0).clamp(0.0, 1.0)
     }
 
     /// Detect motion between two sensor change pairs
@@ -67,7 +72,7 @@ impl MinimalMusic {
     pub fn detect_motion(&self, changes: &[(f64, f64)]) -> Vec<(usize, usize, Motion)> {
         let mut motions = Vec::new();
         for i in 0..changes.len() {
-            for j in (i+1)..changes.len() {
+            for j in (i + 1)..changes.len() {
                 let motion = self.detect_motion_pair(changes[i], changes[j]);
                 motions.push((i, j, motion));
             }
@@ -93,7 +98,11 @@ mod tests {
         // All phases equal = perfect sync
         let phases = vec![0.5, 0.5, 0.5, 0.5, 0.5];
         let groove = m.compute_groove(&phases);
-        assert!(groove > 0.9, "Perfect sync should have groove > 0.9, got {}", groove);
+        assert!(
+            groove > 0.9,
+            "Perfect sync should have groove > 0.9, got {}",
+            groove
+        );
     }
 
     #[test]
@@ -102,7 +111,11 @@ mod tests {
         // Evenly spaced = maximum anti-sync
         let phases = vec![0.0, 0.2, 0.4, 0.6, 0.8];
         let groove = m.compute_groove(&phases);
-        assert!(groove < 0.7, "Evenly spaced should have moderate groove, got {}", groove);
+        assert!(
+            groove < 0.7,
+            "Evenly spaced should have moderate groove, got {}",
+            groove
+        );
     }
 
     #[test]

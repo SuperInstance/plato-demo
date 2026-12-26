@@ -13,19 +13,19 @@
 //! demo.run(); // Watch the story unfold
 //! ```
 
-pub mod scenario;
-pub mod minimal_engine;
-pub mod minimal_ternary;
-pub mod minimal_music;
 pub mod minimal_dashboard;
+pub mod minimal_engine;
+pub mod minimal_music;
+pub mod minimal_ternary;
 pub mod narrator;
+pub mod scenario;
 
-pub use scenario::FishingBoatScenario;
-pub use minimal_engine::MinimalEngine;
-pub use minimal_ternary::MinimalTernary;
-pub use minimal_music::MinimalMusic;
 pub use minimal_dashboard::MinimalDashboard;
+pub use minimal_engine::MinimalEngine;
+pub use minimal_music::MinimalMusic;
+pub use minimal_ternary::MinimalTernary;
 pub use narrator::Narrator;
+pub use scenario::FishingBoatScenario;
 
 /// The full demo — simulates a fishing boat crisis and recovery
 pub struct FishingBoatDemo {
@@ -35,7 +35,10 @@ pub struct FishingBoatDemo {
 
 impl FishingBoatDemo {
     pub fn new() -> Self {
-        Self { ticks: 80, verbose: false }
+        Self {
+            ticks: 80,
+            verbose: false,
+        }
     }
 
     pub fn with_ticks(mut self, n: usize) -> Self {
@@ -107,16 +110,11 @@ pub struct DemoResult {
     pub cadence: CadenceType,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub enum CadenceType {
+    #[default]
     None,
     Perfect,   // alarm → action → resolve
     Deceptive, // alarm → action → new alarm
     Half,      // alarm → unresolved
-}
-
-impl Default for CadenceType {
-    fn default() -> Self {
-        CadenceType::None
-    }
 }

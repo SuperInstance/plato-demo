@@ -1,8 +1,8 @@
 /// Minimal dashboard — terminal rendering with sparklines
 /// Pure ANSI escape codes, no external dependencies.
+use crate::minimal_engine::Severity;
 
-use crate::minimal_engine::{Alarm, Severity};
-
+#[derive(Debug, Clone, Copy, Default)]
 pub struct MinimalDashboard;
 
 impl MinimalDashboard {
@@ -24,14 +24,21 @@ impl MinimalDashboard {
             return "▄".repeat(width.min(values.len()));
         }
 
-        let step = if values.len() <= width { 1 } else { values.len() / width };
+        let step = if values.len() <= width {
+            1
+        } else {
+            values.len() / width
+        };
         let sampled: Vec<f64> = values.iter().step_by(step).copied().collect();
 
-        sampled.iter().map(|&v| {
-            let idx = (((v - min) / range) * 7.0).round() as usize;
-            let idx = idx.min(7);
-            chars.chars().nth(idx).unwrap()
-        }).collect()
+        sampled
+            .iter()
+            .map(|&v| {
+                let idx = (((v - min) / range) * 7.0).round() as usize;
+                let idx = idx.min(7);
+                chars.chars().nth(idx).unwrap()
+            })
+            .collect()
     }
 
     /// Render trend arrow
@@ -43,7 +50,13 @@ impl MinimalDashboard {
         let first = recent.first().unwrap();
         let last = recent.last().unwrap();
         let delta = last - first;
-        if delta > 0.5 { "↑" } else if delta < -0.5 { "↓" } else { "→" }
+        if delta > 0.5 {
+            "↑"
+        } else if delta < -0.5 {
+            "↓"
+        } else {
+            "→"
+        }
     }
 
     /// Format alarm indicator
@@ -55,10 +68,16 @@ impl MinimalDashboard {
     }
 
     /// Render sensor panel line
-    pub fn sensor_line(&self, name: &str, value: f64, unit: &str, threshold: Option<(f64, f64)>) -> String {
+    pub fn sensor_line(
+        &self,
+        name: &str,
+        value: f64,
+        unit: &str,
+        threshold: Option<(f64, f64)>,
+    ) -> String {
         let status = match threshold {
-            Some((low, high)) if value > high => "🔴",
-            Some((low, high)) if value < low => "🟡",
+            Some((_, high)) if value > high => "🔴",
+            Some((low, _)) if value < low => "🟡",
             _ => "●",
         };
         format!("  {}: {:.1}{} {}", name, value, unit, status)
@@ -137,10 +156,13 @@ mod tests {
     #[test]
     fn test_room_panel() {
         let d = MinimalDashboard::new();
-        let panel = d.room_panel("Engine", &[
-            ("temp".into(), 82.0, "°C".into()),
-            ("rpm".into(), 1800.0, "".into()),
-        ]);
+        let panel = d.room_panel(
+            "Engine",
+            &[
+                ("temp".into(), 82.0, "°C".into()),
+                ("rpm".into(), 1800.0, "".into()),
+            ],
+        );
         assert!(panel.contains("Engine"));
         assert!(panel.contains("82.0"));
     }
