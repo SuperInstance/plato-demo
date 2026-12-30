@@ -1,4 +1,6 @@
 [package]
+homepage = "https://crates.io/crates/plato-demo"
+documentation = "https://docs.rs/plato-demo"
 repository = "https://github.com/SuperInstance/plato-demo"
 name = "plato-demo"
 version = "0.1.0"
