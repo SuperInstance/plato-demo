@@ -1,9 +1,12 @@
 [package]
+name = "plato-demo"
+version = "0.1.2"
+edition = "2021"
+rust-version = "1.70"
+description = "The Plato Matrix in 60 seconds — run a simulated fishing boat, watch rooms think"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/SuperInstance/plato-demo"
 homepage = "https://crates.io/crates/plato-demo"
 documentation = "https://docs.rs/plato-demo"
-repository = "https://github.com/SuperInstance/plato-demo"
-name = "plato-demo"
-version = "0.1.0"
-license = "MIT"
-edition = "2021"
-description = "The Plato Matrix in 60 seconds — run a simulated fishing boat, watch rooms think"
+exclude = ["target"]
+
